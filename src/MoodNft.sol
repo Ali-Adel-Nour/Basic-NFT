@@ -32,6 +32,18 @@ contract MoodNft is ERC721 {
         s_tokenCounter++;
     }
 
+   error MoodNFT__CantFlipMoodIfNotOwner();
+
+   function flipMood(uint256 tokenId) public {
+    if(getApproved(tokenId) != msg.sender && ownerOf(tokenId) != msg.sender){
+        revert MoodNFT__CantFlipMoodIfNotOwner();
+    }
+    if(s_tokenIdToMood[tokenId] == Mood.HAPPY){
+        s_tokenIdToMood[tokenId] = Mood.SAD;
+    } else{
+        s_tokenIdToMood[tokenId] = Mood.HAPPY;
+    }
+}
     function _baseURI() internal pure override returns (string memory) {
         return "data:application/json;base64,";
     }
@@ -52,9 +64,9 @@ contract MoodNft is ERC721 {
                     Base64.encode(
                         bytes(
                             abi.encodePacked(
-                                '{"name: "',
+                                '{"name": "',
                                 name(),
-                                '", description: "An NFT that reflects your mood!", "attributes": [{"trait_type": "Mood", "value": 100}], "image": ',
+                                '", "description": "An NFT that reflects your mood!", "attributes": [{"trait_type": "Mood", "value": 100}], "image": "',
                                 imageURI,
                                 '"}'
                             )

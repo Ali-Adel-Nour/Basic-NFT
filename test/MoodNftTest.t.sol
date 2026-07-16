@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 
 import {Test,console} from "forge-std/Test.sol";
 import {MoodNft} from "../src/MoodNft.sol";
-
+import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
 contract MoodNftTest is Test {
     MoodNft moodNft;
     string public constant HAPPY_SVG_URI = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDgiIGZpbGw9IiNGRkQ3MDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTI1IDQ1IEMyNSAzNSAzNSAzMCA1MCAzMCBDNjUgMzAgNzUgMzUgNzUgNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMzAgNzAgUTUwIDkwIDcwIDcwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=";
@@ -20,5 +20,35 @@ contract MoodNftTest is Test {
         vm.prank(USER);
         moodNft.mintNft();
         console.log(moodNft.tokenURI(0));
+    }
+
+    function testFlipMoodIntegration() public {
+        vm.prank(USER);
+        moodNft.mintNft();
+        vm.prank(USER);
+        moodNft.flipMood(0);
+
+        string memory expectedName = moodNft.name();
+        string memory expectedUri = string(
+            abi.encodePacked(
+                "data:application/json;base64,",
+                Base64.encode(
+                    bytes(
+                        abi.encodePacked(
+                            '{"name": "',
+                            expectedName,
+                            '", "description": "An NFT that reflects your mood!", "attributes": [{"trait_type": "Mood", "value": 100}], "image": "',
+                            SAD_SVG_URI,
+                            '"}'
+                        )
+                    )
+                )
+            )
+        );
+
+        assertEq(
+            keccak256(abi.encodePacked(moodNft.tokenURI(0))),
+            keccak256(abi.encodePacked(expectedUri))
+        );
     }
 }
