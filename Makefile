@@ -46,3 +46,15 @@ deploy:
 # Update with your contract address, constructor arguments and anything else
 verify:
 	@forge verify-contract --chain-id 11155111 --num-of-optimizations 200 --watch --constructor-args 0x00000000000000000000000000000000000000000000d3c21bcecceda1000000 --etherscan-api-key $(ETHERSCAN_API_KEY) 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 src/BasicNft.sol:BasicNft
+
+mint:
+	@forge script script/Interaction.s.sol:MintBasicNft $(NETWORK_ARGS)
+
+deployMood:
+	@forge script script/DeployMoodNft.s.sol:DeployMoodNft $(NETWORK_ARGS)
+
+mintMoodNft:
+	@forge script script/Interaction.s.sol:MintMoodNft $(NETWORK_ARGS)
+
+flipMoodNft:
+	@forge script script/Interaction.s.sol:FlipMoodNft $(NETWORK_ARGS)
